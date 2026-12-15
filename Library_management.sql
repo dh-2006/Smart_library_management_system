@@ -1,8 +1,6 @@
 -- =====================================================
 -- SMART LIBRARY MANAGEMENT SYSTEM
--- Simple MySQL College Project
--- MySQL 8.0+
--- =====================================================
+
 
 CREATE DATABASE IF NOT EXISTS smart_library_db;
 USE smart_library_db;
@@ -14,7 +12,7 @@ DROP TABLE IF EXISTS Members;
 DROP TABLE IF EXISTS Authors;
 
 -- =====================================================
--- PART 1: CREATE TABLES
+--  CREATE TABLES
 -- =====================================================
 
 CREATE TABLE Authors (
@@ -62,7 +60,7 @@ CREATE TABLE Transactions (
 );
 
 -- =====================================================
--- PART 2: INSERT SAMPLE DATA
+--  INSERT SAMPLE DATA
 -- =====================================================
 
 INSERT INTO Authors (name, email) VALUES
@@ -110,7 +108,7 @@ VALUES
 (6, 10, DATE_SUB(CURDATE(), INTERVAL 2 MONTH), DATE_SUB(CURDATE(), INTERVAL 2 MONTH) + INTERVAL 14 DAY, DATE_SUB(CURDATE(), INTERVAL 2 MONTH) + INTERVAL 18 DAY, 20);
 
 -- =====================================================
--- PART 3: CRUD OPERATIONS
+-- CRUD OPERATIONS
 -- =====================================================
 
 -- Insert a new author
@@ -156,7 +154,7 @@ WHERE book_id = 3 AND @returned_rows = 1;
 SELECT * FROM Books WHERE available_copies > 0;
 
 -- =====================================================
--- PART 4: WHERE, HAVING AND LIMIT
+-- WHERE, HAVING AND LIMIT
 -- =====================================================
 
 -- Books published after 2015
@@ -174,17 +172,14 @@ FROM Books
 GROUP BY category
 HAVING COUNT(*) > 1;
 
--- =====================================================
--- PART 5: AND, OR AND NOT
--- =====================================================
+-- AND, OR AND NOT
 
--- Science books costing less than 500
+
 SELECT * FROM Books WHERE category = 'Science' AND price < 500;
 
--- Books which are not available
+
 SELECT * FROM Books WHERE NOT (available_copies > 0);
 
--- Members who joined after 2020 OR borrowed more than 3 books
 SELECT m.member_id, m.name
 FROM Members m
 LEFT JOIN Transactions t ON m.member_id = t.member_id
@@ -192,12 +187,11 @@ GROUP BY m.member_id, m.name, m.membership_date
 HAVING m.membership_date > '2020-12-31'
     OR COUNT(t.transaction_id) > 3;
 
--- Books in Fiction or Science category
+
 SELECT * FROM Books WHERE category = 'Fiction' OR category = 'Science';
 
--- =====================================================
--- PART 6: ORDER BY AND GROUP BY
--- =====================================================
+
+-- ORDER BY AND GROUP BY
 
 -- Books in alphabetical order
 SELECT * FROM Books ORDER BY title ASC;
@@ -214,11 +208,9 @@ FROM Books
 GROUP BY category
 ORDER BY category;
 
--- =====================================================
--- PART 7: AGGREGATE FUNCTIONS
--- =====================================================
 
--- Total books in each category
+--  AGGREGATE FUNCTIONS
+
 SELECT category, COUNT(*) AS total_books
 FROM Books
 GROUP BY category;
@@ -235,7 +227,7 @@ SELECT MIN(price) AS lowest_price FROM Books;
 -- Total fines
 SELECT SUM(fine_amount) AS total_fines FROM Transactions;
 
--- Most borrowed book
+
 SELECT b.title, COUNT(t.transaction_id) AS borrow_count
 FROM Books b
 LEFT JOIN Transactions t ON b.book_id = t.book_id
@@ -243,9 +235,7 @@ GROUP BY b.book_id, b.title
 ORDER BY borrow_count DESC
 LIMIT 1;
 
--- =====================================================
--- PART 8: JOINS
--- =====================================================
+-- JOINS
 
 -- INNER JOIN: books with author names
 SELECT b.title, a.name AS author_name
@@ -271,11 +261,7 @@ SELECT m.member_id, m.name, t.transaction_id
 FROM Members m
 RIGHT JOIN Transactions t ON m.member_id = t.member_id;
 
--- =====================================================
--- PART 9: SUBQUERIES
--- =====================================================
 
--- Books borrowed by members who joined after 2022
 SELECT * FROM Books
 WHERE book_id IN (
     SELECT book_id
@@ -286,7 +272,6 @@ WHERE book_id IN (
     )
 );
 
--- Most borrowed book (subquery)
 SELECT b.title, COUNT(t.transaction_id) AS borrow_count
 FROM Books b
 JOIN Transactions t ON b.book_id = t.book_id
@@ -300,68 +285,58 @@ HAVING COUNT(t.transaction_id) = (
     ) AS book_totals
 );
 
--- Members who never borrowed a book
 SELECT * FROM Members m
 WHERE NOT EXISTS (
     SELECT 1 FROM Transactions t
     WHERE t.member_id = m.member_id
 );
 
--- =====================================================
--- PART 10: DATE AND TIME FUNCTIONS
--- =====================================================
+--  DATE AND TIME FUNCTIONS
 
--- Count books by publication year
 SELECT YEAR(published_date) AS publication_year, COUNT(*) AS total_books
 FROM Books
 GROUP BY YEAR(published_date);
 
--- Days between borrow date and return date
+
 SELECT transaction_id, DATEDIFF(return_date, borrow_date) AS total_days
 FROM Transactions
 WHERE return_date IS NOT NULL;
 
--- Late return days
+
 SELECT transaction_id, DATEDIFF(return_date, due_date) AS late_days
 FROM Transactions
 WHERE return_date IS NOT NULL AND return_date > due_date;
 
--- Show borrow date in DD-MM-YYYY format
+
 SELECT transaction_id, DATE_FORMAT(borrow_date, '%d-%m-%Y') AS formatted_date
 FROM Transactions;
 
--- Find overdue books that have not been returned
+
 SELECT t.transaction_id, m.name AS member_name, b.title, t.due_date
 FROM Transactions t
 JOIN Members m ON t.member_id = m.member_id
 JOIN Books b ON t.book_id = b.book_id
 WHERE t.return_date IS NULL AND t.due_date < CURDATE();
 
--- =====================================================
--- PART 11: STRING FUNCTIONS
--- =====================================================
 
--- Convert book titles to uppercase
+--  STRING FUNCTIONS
+
+
+
 SELECT UPPER(title) AS uppercase_title FROM Books;
 
--- Remove extra spaces from author names
 UPDATE Authors SET name = TRIM(name);
 
--- Replace missing author emails
+
 UPDATE Authors
 SET email = 'Not Provided'
 WHERE email IS NULL OR TRIM(email) = '';
 
--- Replace missing member emails
+
 UPDATE Members
 SET email = 'Not Provided'
 WHERE email IS NULL OR TRIM(email) = '';
 
--- =====================================================
--- PART 12: WINDOW FUNCTIONS (MySQL 8.0+)
--- =====================================================
-
--- Rank books by number of times borrowed
 SELECT b.title,
        COUNT(t.transaction_id) AS borrow_count,
        RANK() OVER (ORDER BY COUNT(t.transaction_id) DESC) AS book_rank
@@ -369,7 +344,7 @@ FROM Books b
 LEFT JOIN Transactions t ON b.book_id = t.book_id
 GROUP BY b.book_id, b.title;
 
--- Cumulative borrowed books for each member
+
 SELECT m.member_id, m.name, t.borrow_date,
        COUNT(*) OVER (
            PARTITION BY m.member_id
@@ -379,7 +354,6 @@ SELECT m.member_id, m.name, t.borrow_date,
 FROM Members m
 JOIN Transactions t ON m.member_id = t.member_id;
 
--- Monthly borrowing count and moving average of the latest 3 available months
 WITH monthly_books AS (
     SELECT DATE_FORMAT(borrow_date, '%Y-%m-01') AS borrow_month,
            COUNT(*) AS total_books
@@ -395,11 +369,7 @@ SELECT borrow_month, total_books,
 FROM monthly_books
 ORDER BY borrow_month;
 
--- =====================================================
--- PART 13: CASE EXPRESSIONS
--- =====================================================
 
--- Membership status based on borrowing in last 6 months
 SELECT m.member_id, m.name,
        CASE
            WHEN EXISTS (
@@ -411,7 +381,7 @@ SELECT m.member_id, m.name,
        END AS membership_status
 FROM Members m;
 
--- Book type based on publication year
+
 SELECT title, published_date,
        CASE
            WHEN YEAR(published_date) > 2020 THEN 'New Arrival'
@@ -420,11 +390,7 @@ SELECT title, published_date,
        END AS book_type
 FROM Books;
 
--- =====================================================
--- PART 14: DELETE MEMBERS WITH NO BORROW IN LAST YEAR
--- WARNING: This deletes their transaction history too.
--- Run this section only when you want to test deletion.
--- =====================================================
+
 
 CREATE TEMPORARY TABLE inactive_members AS
 SELECT m.member_id
@@ -444,10 +410,6 @@ WHERE member_id IN (SELECT member_id FROM inactive_members);
 
 DROP TEMPORARY TABLE inactive_members;
 
--- =====================================================
--- PART 15: EXTRA DISPLAY QUERIES
--- =====================================================
-
 SELECT * FROM Authors;
 SELECT * FROM Books;
 SELECT * FROM Members;
@@ -455,3 +417,4 @@ SELECT * FROM Transactions;
 
 SELECT SUM(available_copies) AS total_available_copies
 FROM Books;
+
