@@ -2,7 +2,7 @@
 
 A MySQL-based database project designed to manage library operations in a simple, organized, and efficient way. This system stores and manages information about books, authors, library members, and book borrowing transactions.
 
-💻 [![View SQL Source Code](https://img.shields.io/badge/💻_View_SQL_Source_Code-green?style=for-the-badge)](https://github.com/dh-2006/Smart_library_management_system/edit/main/Library_management.sql)
+💻 [![View SQL Source Code](https://img.shields.io/badge/💻_View_SQL_Source_Code-green?style=for-the-badge)](https://github.com/dh-2006/Smart_library_management_system/blob/main/Library_management.sql)
 
 ---
 
