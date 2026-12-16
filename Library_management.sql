@@ -4,7 +4,6 @@
 CREATE DATABASE IF NOT EXISTS smart_library_db;
 USE smart_library_db;
 
--- Drop tables in child-to-parent order 
 DROP TABLE IF EXISTS Transactions;
 DROP TABLE IF EXISTS Books;
 DROP TABLE IF EXISTS Members;
