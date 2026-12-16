@@ -1,7 +1,5 @@
--- =====================================================
--- SMART LIBRARY MANAGEMENT SYSTEM
 
--- =====================================================
+-- SMART LIBRARY MANAGEMENT SYSTEM
 
 CREATE DATABASE IF NOT EXISTS smart_library_db;
 USE smart_library_db;
@@ -11,10 +9,6 @@ DROP TABLE IF EXISTS Transactions;
 DROP TABLE IF EXISTS Books;
 DROP TABLE IF EXISTS Members;
 DROP TABLE IF EXISTS Authors;
-
--- =====================================================
---  CREATE TABLES
--- =====================================================
 
 CREATE TABLE Authors (
     author_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -60,10 +54,6 @@ CREATE TABLE Transactions (
     CONSTRAINT fine_check CHECK (fine_amount >= 0)
 );
 
--- =====================================================
---  INSERT SAMPLE DATA
--- =====================================================
-
 INSERT INTO Authors (name, email) VALUES
 ('R K Narayan', 'rkn@gmail.com'),
 ('J K Rowling', 'jk@gmail.com'),
@@ -108,27 +98,18 @@ VALUES
 (5, 9, DATE_SUB(CURDATE(), INTERVAL 14 MONTH), DATE_SUB(CURDATE(), INTERVAL 14 MONTH) + INTERVAL 14 DAY, DATE_SUB(CURDATE(), INTERVAL 13 MONTH), 40),
 (6, 10, DATE_SUB(CURDATE(), INTERVAL 2 MONTH), DATE_SUB(CURDATE(), INTERVAL 2 MONTH) + INTERVAL 14 DAY, DATE_SUB(CURDATE(), INTERVAL 2 MONTH) + INTERVAL 18 DAY, 20);
 
--- =====================================================
---  CRUD OPERATIONS
--- =====================================================
-
--- Insert a new author
 INSERT INTO Authors (name, email)
 VALUES ('Test Author', 'testauthor@gmail.com');
 
--- Insert a new book
 INSERT INTO Books
 (title, author_id, category, isbn, published_date, price, available_copies)
 VALUES ('Learning SQL', 1, 'Education', '2001', '2024-01-01', 300, 5);
 
--- Insert a new member
 INSERT INTO Members (name, email, phone_number, membership_date)
 VALUES ('Test Student', 'teststudent@gmail.com', '9999999999', CURDATE());
 
--- Update a book price
 UPDATE Books SET price = 350 WHERE book_id = 1;
 
--- Borrow a book 
 START TRANSACTION;
 INSERT INTO Transactions (member_id, book_id, borrow_date, due_date, fine_amount)
 SELECT 1, 1, CURDATE(), DATE_ADD(CURDATE(), INTERVAL 14 DAY), 0
@@ -151,10 +132,6 @@ WHERE book_id = 3 AND @returned_rows = 1;
 
 SELECT * FROM Books WHERE available_copies > 0;
 
--- =====================================================
---  WHERE, HAVING AND LIMIT
--- =====================================================
-
 
 SELECT * FROM Books WHERE published_date > '2015-12-31';
 
@@ -167,9 +144,6 @@ FROM Books
 GROUP BY category
 HAVING COUNT(*) > 1;
 
--- =====================================================
---  AND, OR AND NOT
--- =====================================================
 
 SELECT * FROM Books WHERE category = 'Science' AND price < 500;
 
@@ -185,10 +159,6 @@ HAVING m.membership_date > '2020-12-31'
 
 SELECT * FROM Books WHERE category = 'Fiction' OR category = 'Science';
 
--- =====================================================
---  ORDER BY AND GROUP BY
--- =====================================================
-
 
 SELECT * FROM Books ORDER BY title ASC;
 
@@ -203,28 +173,19 @@ FROM Books
 GROUP BY category
 ORDER BY category;
 
--- =====================================================
---  AGGREGATE FUNCTIONS
--- =====================================================
-
 
 SELECT category, COUNT(*) AS total_books
 FROM Books
 GROUP BY category;
 
--- Average book price
 SELECT AVG(price) AS average_price FROM Books;
 
--- Highest book price
 SELECT MAX(price) AS highest_price FROM Books;
 
--- Lowest book price
 SELECT MIN(price) AS lowest_price FROM Books;
 
--- Total fines
 SELECT SUM(fine_amount) AS total_fines FROM Transactions;
 
--- Most borrowed book
 SELECT b.title, COUNT(t.transaction_id) AS borrow_count
 FROM Books b
 LEFT JOIN Transactions t ON b.book_id = t.book_id
@@ -232,26 +193,19 @@ GROUP BY b.book_id, b.title
 ORDER BY borrow_count DESC
 LIMIT 1;
 
--- =====================================================
---  JOINS
--- =====================================================
 
--- INNER JOIN: books with author names
 SELECT b.title, a.name AS author_name
 FROM Books b
 INNER JOIN Authors a ON b.author_id = a.author_id;
 
--- LEFT JOIN: all members and their transactions
 SELECT m.name, t.transaction_id, t.book_id
 FROM Members m
 LEFT JOIN Transactions t ON m.member_id = t.member_id;
 
--- RIGHT JOIN: all books, including books never borrowed
 SELECT b.title, t.transaction_id
 FROM Transactions t
 RIGHT JOIN Books b ON t.book_id = b.book_id;
 
--- FULL OUTER JOIN in MySQL using LEFT JOIN and UNION
 SELECT m.member_id, m.name, t.transaction_id
 FROM Members m
 LEFT JOIN Transactions t ON m.member_id = t.member_id
@@ -260,9 +214,6 @@ SELECT m.member_id, m.name, t.transaction_id
 FROM Members m
 RIGHT JOIN Transactions t ON m.member_id = t.member_id;
 
--- =====================================================
---  SUBQUERIES
--- =====================================================
 SELECT * FROM Books
 WHERE book_id IN (
     SELECT book_id
@@ -292,16 +243,10 @@ WHERE NOT EXISTS (
     WHERE t.member_id = m.member_id
 );
 
--- =====================================================
--- DATE AND TIME FUNCTIONS
--- =====================================================
-
--- Count books by publication year
 SELECT YEAR(published_date) AS publication_year, COUNT(*) AS total_books
 FROM Books
 GROUP BY YEAR(published_date);
 
--- Days between borrow date and return date
 SELECT transaction_id, DATEDIFF(return_date, borrow_date) AS total_days
 FROM Transactions
 WHERE return_date IS NOT NULL;
@@ -321,10 +266,6 @@ FROM Transactions t
 JOIN Members m ON t.member_id = m.member_id
 JOIN Books b ON t.book_id = b.book_id
 WHERE t.return_date IS NULL AND t.due_date < CURDATE();
-
--- =====================================================
---  STRING FUNCTIONS
--- =====================================================
 
 
 SELECT UPPER(title) AS uppercase_title FROM Books;
@@ -372,11 +313,6 @@ SELECT borrow_month, total_books,
 FROM monthly_books
 ORDER BY borrow_month;
 
--- =====================================================
---  CASE EXPRESSIONS
--- =====================================================
-
--- Membership status based on borrowing in last 6 months
 SELECT m.member_id, m.name,
        CASE
            WHEN EXISTS (
@@ -397,8 +333,6 @@ SELECT title, published_date,
        END AS book_type
 FROM Books;
 
-
-
 CREATE TEMPORARY TABLE inactive_members AS
 SELECT m.member_id
 FROM Members m
@@ -414,12 +348,6 @@ WHERE member_id IN (SELECT member_id FROM inactive_members);
 
 DELETE FROM Members
 WHERE member_id IN (SELECT member_id FROM inactive_members);
-
-DROP TEMPORARY TABLE inactive_members;
-
--- =====================================================
--- EXTRA DISPLAY QUERIES
--- =====================================================
 
 SELECT * FROM Authors;
 SELECT * FROM Books;
